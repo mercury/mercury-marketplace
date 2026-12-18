@@ -2,7 +2,7 @@
 
 Agent skills and plugins for [Mercury](https://mercury.com) business banking. Install them so your coding agent can answer questions about your accounts, analyze spend, flag unusual activity, and prepare reconciliation workpapers, all through the hosted Mercury MCP server with OAuth sign-in.
 
-Supports Claude Code, Codex CLI, Cursor, Grok Bot, and any agent that reads [Agent Skills](https://agentskills.io/specification) or [Agent Plugins](https://agent-plugins.org).
+Supports Claude Code, Codex CLI, Cursor, Google Antigravity, Grok Bot, and any agent that reads [Agent Skills](https://agentskills.io/specification) or [Agent Plugins](https://agent-plugins.org).
 
 ## Installation
 
@@ -40,6 +40,27 @@ To try an unpublished checkout, copy (don't symlink) this repository to `~/.curs
 
 Grok Bot and other hosts of the [Agent Plugins](https://agent-plugins.org) standard read the same root files: `plugin.json`, `skills/`, and `mcp.json`.
 
+### Google Antigravity
+
+Install the plugin from this repository with the Antigravity CLI:
+
+```bash
+agy plugin install https://github.com/mercury/mercury-marketplace
+```
+
+Or, in an interactive session, run `/plugin install https://github.com/mercury/mercury-marketplace`.
+
+The plugin installs in the enabled state. It needs no API key. The first time a Mercury tool runs, Antigravity opens Mercury's sign-in page in your browser. Antigravity registers its own OAuth client with Mercury, so you do not need to set up anything in Mercury first. The plugin works in the Antigravity App, CLI, and IDE, and in Remote Agents.
+
+The plugin adds:
+
+- The `mercury` MCP server (shown as `mercury_mercury`).
+- The four skills below. Use `/<skill-name>` to start one, or ask a question and Antigravity loads the applicable skill.
+- The `mercury-analyst` subagent.
+- An always-on rule (`rules/AGENTS.md`) that tells the agent not to invent financial data, to mask account numbers, and to confirm each change before it calls a write tool.
+
+To check a local copy, run `agy plugin validate .` from the repository root. Antigravity reads `.antigravity-plugin/plugin.json`, `mcp_config.json`, `skills/`, `agents/`, and `rules/`.
+
 ### Other agents (skills CLI)
 
 ```bash
@@ -50,7 +71,7 @@ Your agent will also need the Mercury MCP server connected: `https://mcp.mercury
 
 ## What's included
 
-- **MCP server**: the hosted [Mercury MCP server](https://github.com/MercuryTechnologies/mercury-mcp). Accounts, transactions, categories, cards, statements, recipients, treasury, credit, invoices, and a server-side monthly cashflow summary. Read-only in production.
+- **MCP server**: the hosted [Mercury MCP server](https://docs.mercury.com/docs/what-is-mercury-mcp). Accounts, transactions, categories, cards, statements, recipients, treasury, credit, invoices, and a server-side monthly cashflow summary. Write tools are available only when you grant write permissions at sign-in.
 - **Skills**: finance workflows written against those tools.
 - **Agent** (Claude Code): `mercury-analyst`, a read-only subagent for questions that need many pages of transactions, so the pagination stays out of your main context.
 
@@ -72,6 +93,14 @@ Every skill declares the MCP tools it depends on under `metadata.tools`; `script
 - "Prep the Mercury side of the April cash rec for the operating account."
 - "What came in from customers this quarter, by month?"
 
+## Sign-in and permissions
+
+The plugin connects to `https://mcp.mercury.com/mcp` over Streamable HTTP. It stores no credentials. Sign-in uses OAuth 2.0 with PKCE, and the client registers itself through Dynamic Client Registration.
+
+On Mercury's consent screen, you select the account and the permissions to grant. Read access lets the agent see accounts, transactions, cards, statements, recipients, and related data. Write permissions are optional. With them, the agent can request payments and transfers, request new recipients, update transaction notes and categories, and manage budgets, receipts, and reimbursements. Payments, transfers, new recipients, and reimbursement approvals stay pending until a person approves them in Mercury. Your Mercury role and your organization's approval policies still apply. For the full list of tools and scopes, see [Connecting Mercury MCP](https://docs.mercury.com/docs/connecting-mercury-mcp).
+
+To remove access, disconnect the Mercury server in your agent or uninstall the plugin.
+
 ## Skills that need more than the hosted server offers
 
 Receipt matching and upload, auto-categorization, journal-entry prep with note write-back, and onboarding need writes or file uploads that the production MCP server does not expose yet. Those live in [mercury-skills](https://github.com/MercuryTechnologies/mercury-skills) for agents using the `mercury` CLI, and will move here as the server gains those tools.
@@ -83,12 +112,15 @@ Receipt matching and upload, auto-categorization, journal-entry prep with note w
 .codex-plugin/     Codex plugin manifest
 .cursor-plugin/    Cursor plugin manifest
 plugin.json        Agent Plugins manifest (Cursor, Grok Bot, other standard hosts)
-assets/            Logo for marketplace listings
+.antigravity-plugin/  Google Antigravity plugin manifest (takes precedence over plugin.json in Antigravity)
+assets/            Logos for marketplace listings (logo-antigravity.svg is padded for light and dark themes)
 .agents/plugins/   Codex marketplace manifest, pointing at plugins/mercury
 .mcp.json          Hosted Mercury MCP server (Claude Code, Codex)
 mcp.json           Same server, Agent Plugins format (Cursor, Grok Bot)
+mcp_config.json    Same server, Antigravity format
+rules/             Antigravity always-on rule (AGENTS.md)
 skills/            Canonical skill sources
-agents/            Claude Code subagents
+agents/            Subagents (Claude Code, Antigravity)
 plugins/mercury/   Symlink mirror of the plugin for the Codex marketplace
 scripts/           Repo validation
 ```
@@ -100,3 +132,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE)
+
+## Disclosures
+
+Mercury is a fintech company, not an FDIC-insured bank. Banking services provided through Choice Financial Group and Column N.A., Members FDIC. AI-generated responses and suggested actions may vary and are not guaranteed. Please review outputs before taking action.

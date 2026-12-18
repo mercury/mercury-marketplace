@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "mercury": {
+      "serverUrl": "https://mcp.mercury.com/mcp"
+    }
+  }
+}

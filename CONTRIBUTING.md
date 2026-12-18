@@ -28,17 +28,20 @@ Thanks for helping improve Mercury's agent skills. This guide covers adding or c
 
    `metadata.tools` lists every MCP tool the skill calls. The validator checks it against the production tool list.
 3. Structure the body as: overview, parameters table, execution strategy in numbered steps with the exact tool calls, presentation format, example output, tips. Keep the analysis logic in pseudocode the agent can turn into a script.
-4. Add the skill path to the `skills` arrays in `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, and a row to the README table. The root `plugin.json` (Agent Plugins format) discovers `skills/` on its own.
+4. Add the skill path to the `skills` arrays in `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, and a row to the README table. The root `plugin.json` (Agent Plugins format) and `.antigravity-plugin/plugin.json` (Antigravity) discover `skills/` on their own.
 5. Run the checks:
 
    ```bash
    node scripts/validate.mjs
    claude plugin validate --strict .
    claude plugin validate --strict ./skills
+   agy plugin validate .
    ```
+
+   `agy plugin validate --strict .` also reports warnings for the files that belong to other tools (`.mcp.json`, `mcp.json`, and the root `plugin.json`). Antigravity ignores those files on purpose. Fix every other warning.
 
 6. Try it: `claude --plugin-dir .` then ask a question the skill should trigger on. Run `/reload-plugins` after edits.
 
 ## Releasing
 
-Bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and the root `plugin.json` together; `scripts/validate.mjs` fails if they drift. Claude Code only offers users an update when the plugin version changes.
+Bump `version` in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.antigravity-plugin/plugin.json`, and the root `plugin.json` together; `scripts/validate.mjs` fails if they drift. Claude Code only offers users an update when the plugin version changes.

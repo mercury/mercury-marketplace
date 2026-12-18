@@ -6,6 +6,8 @@
 //  - the plugins/mercury mirror resolves
 //  - the root plugin.json and mcp.json conform to Agent Plugins 1.0.0 (Cursor, Grok Bot, other hosts)
 //    and share the version in the Claude and Cursor manifests; the Cursor logo path resolves
+//  - the Antigravity manifest (.antigravity-plugin/plugin.json) and mcp_config.json are well formed,
+//    share the version, and point at the production server; the Antigravity logo path resolves
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
@@ -115,9 +117,35 @@ else {
   if (!agentServer.url?.startsWith("https://mcp.mercury.com/")) err("mcp.json does not point at https://mcp.mercury.com/");
 }
 
-const logo = cursorManifest.logo;
-if (typeof logo !== "string" || path.isAbsolute(logo) || logo.split(/[\\/]/).includes("..")) err('.cursor-plugin/plugin.json "logo" must be a relative path inside the repo');
-else { try { await fs.access(path.join(root, logo)); } catch { err(`.cursor-plugin/plugin.json logo "${logo}" does not exist`); } }
+async function checkLogo(file, logo) {
+  if (typeof logo !== "string" || path.isAbsolute(logo) || logo.split(/[\\/]/).includes("..")) err(`${file} "logo" must be a relative path inside the repo`);
+  else { try { await fs.access(path.join(root, logo)); } catch { err(`${file} logo "${logo}" does not exist`); } }
+}
+await checkLogo(".cursor-plugin/plugin.json", cursorManifest.logo);
+
+// Google Antigravity: .antigravity-plugin/plugin.json takes precedence over the root plugin.json there,
+// and MCP servers load from mcp_config.json. Marketplace listings need the fields checked below.
+const ANTIGRAVITY_FIELDS = new Set([
+  "$schema", "name", "displayName", "description", "version", "disabled", "logo", "suggestedPrompts",
+  "skills", "author", "homepage", "repository", "license", "keywords", "extensions",
+]);
+const agManifest = await readJson(".antigravity-plugin/plugin.json");
+if (agManifest.$schema !== "https://antigravity.google/schemas/v1/plugin.json") err(".antigravity-plugin/plugin.json $schema must be https://antigravity.google/schemas/v1/plugin.json");
+if (agManifest.name !== "mercury") err(`.antigravity-plugin/plugin.json name must be "mercury", found "${agManifest.name}"`);
+for (const key of Object.keys(agManifest)) {
+  if (!ANTIGRAVITY_FIELDS.has(key)) err(`.antigravity-plugin/plugin.json field "${key}" is not allowed by the Antigravity manifest schema`);
+}
+for (const key of ["displayName", "description", "version", "logo", "author"]) {
+  if (!agManifest[key]) err(`.antigravity-plugin/plugin.json needs "${key}" for the Antigravity Marketplace`);
+}
+if (agManifest.version !== agentPlugin.version) err(`.antigravity-plugin/plugin.json version ${agManifest.version} does not match plugin.json (${agentPlugin.version})`);
+if (!Array.isArray(agManifest.suggestedPrompts) || agManifest.suggestedPrompts.length === 0 || agManifest.suggestedPrompts.length > 3) err(".antigravity-plugin/plugin.json suggestedPrompts must list 1 to 3 prompts");
+await checkLogo(".antigravity-plugin/plugin.json", agManifest.logo);
+
+const agMcp = await readJson("mcp_config.json");
+if (Object.keys(agMcp).some((k) => k !== "mcpServers")) err("mcp_config.json must have only mcpServers at the top level");
+const agServer = agMcp.mcpServers?.mercury;
+if (!agServer?.serverUrl?.startsWith("https://mcp.mercury.com/")) err("mcp_config.json mcpServers.mercury.serverUrl does not point at https://mcp.mercury.com/");
 
 if (errors.length) {
   console.error(`✖ ${errors.length} problem(s):`);
