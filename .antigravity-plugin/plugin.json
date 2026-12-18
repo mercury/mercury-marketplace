@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "mercury",
+  "displayName": "Mercury",
+  "version": "1.0.0",
+  "description": "Work with your Mercury account in Antigravity: analyze spend, flag unusual transactions, and prepare cash reconciliation workpapers through Mercury MCP.",
+  "logo": "assets/logo-antigravity.svg",
+  "suggestedPrompts": [
+    "How did our software spend change last month?",
+    "Is there anything unusual in our operating account this week?",
+    "Prepare the Mercury side of last month's cash reconciliation for our operating account"
+  ],
+  "author": {
+    "name": "Mercury",
+    "url": "https://mercury.com"
+  },
+  "homepage": "https://mercury.com/mcp",
+  "repository": "https://github.com/mercury/mercury-marketplace",
+  "license": "MIT",
+  "keywords": ["mercury", "banking", "finance", "accounting", "transactions", "bookkeeping", "mcp"]
+}

@@ -12,7 +12,7 @@ metadata:
 
 Answer questions about the user's Mercury account with the **Mercury MCP server** (`https://mcp.mercury.com/mcp`). Authentication is the server's OAuth flow, handled by the MCP client; skills never see or handle credentials. If a tool call fails with an authorization error, tell the user to reconnect the Mercury MCP server and stop; do not retry.
 
-Tool names below are the bare names (`listTransactions`). In Claude Code they appear with a plugin prefix, such as `mcp__plugin_mercury_mercury__listTransactions`; the part after the last `__` is the name used here.
+Tool names below are the bare names (`listTransactions`). In Claude Code they appear with a plugin prefix, such as `mcp__plugin_mercury_mercury__listTransactions`; the part after the last `__` is the name used here. In Google Antigravity they belong to the `mercury_mercury` server.
 
 If the Mercury tools are not in your tool list, stop and tell the user to enable the `mercury` plugin (or connect the Mercury connector) before continuing.
 
