@@ -61,6 +61,23 @@ The plugin adds:
 
 To check a local copy, run `agy plugin validate .` from the repository root. Antigravity reads `.antigravity-plugin/plugin.json`, `mcp_config.json`, `skills/`, `agents/`, and `rules/`.
 
+### Agent Foundation (a13n)
+
+Mercury is listed as a built-in remote MCP preset in [Agent Foundation (a13n)](https://a13n.dev/integrations/#mercury). Harness UI YAML configuration:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-mercury
+name: Mercury
+transport:
+  url: https://mcp.mercury.com/mcp
+  oauth:
+    registration: dcr
+```
+
+This connects directly to the hosted Mercury MCP server with OAuth (DCR). The skills in this repository are not bundled.
+
 ### Other agents (skills CLI)
 
 ```bash
